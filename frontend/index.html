@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f2f4f6" id="meta-theme-color" />
+  <title>주식마당 — 60대 맞춤 쉬운 주식 연습</title>
+  <script>
+    (function(){
+      try {
+        var raw = localStorage.getItem("jusikmadang_v5_store");
+        var mode = raw ? (JSON.parse(raw).themeMode || "system") : "system";
+        var dark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch(e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="deep_course.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== FIXED TOP HEADER ==================== -->
+    <!-- 프론트 맨 위: 로고 · 사용법 · 도움말 · 로그인 -->
+    <header class="app-header">
+      <div id="header-default-bar" class="header-top">
+        <div class="header-left">
+          <button id="btn-sidebar-toggle" type="button" class="sidebar-toggle-btn" onclick="toggleDesktopSidebar()" aria-expanded="true" aria-controls="bottom-nav" aria-label="왼쪽 메뉴 접기 또는 열기">
+            <svg class="sidebar-toggle-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+              <line x1="9" y1="4" x2="9" y2="20"/>
+            </svg>
+            <span id="sidebar-toggle-label">메뉴 접기</span>
+          </button>
+          <button class="brand-btn" onclick="goNav('home')" aria-label="주식마당 홈으로">
+            <span class="brand-emblem" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+                <!-- 따뜻한 햇살 마당 심볼 -->
+                <circle cx="16" cy="14" r="5.5" fill="#FDE047"/>
+                <path d="M16 4.5v2.3M9.3 7.3l1.6 1.6M22.7 7.3l-1.6 1.6M6.5 14h2.3M23.2 14h2.3" stroke="#FEF08A" stroke-width="2" stroke-linecap="round"/>
+                <path d="M4.5 22.5c3.2-2.6 7.3-4 11.5-4s8.3 1.4 11.5 4" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M8.5 26c2.3-1.4 4.9-2.1 7.5-2.1s5.2.7 7.5 2.1" stroke="#D1FAE5" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="brand-word"><span class="bw-stock">주식</span><span class="bw-madang">마당</span></span>
+          </button>
+        </div>
+        <div class="header-right">
+          <button id="btn-tut-hdr" class="hdr-chip hdr-tut" onclick="confirmOpenTutorialFromHeader()">사용법</button>
+          <button class="hdr-chip hdr-help" onclick="openHelpPopup()" aria-label="도움말 열기">? 도움말</button>
+          <button id="btn-auth-hdr" class="hdr-chip" onclick="handleHeaderAuthClick()">로그인</button>
+        </div>
+      </div>
+      <!-- 종목 상세 / 주문내역 상단 고정 헤더 -->
+      <div id="header-detail-bar" class="header-detail-bar" style="display:none">
+        <button type="button" class="hdr-back-btn" onclick="closeStockChartDetail()">← 뒤로</button>
+        <strong id="hdr-detail-name" class="hdr-detail-name"></strong>
+        <div class="hdr-detail-right">
+          <span id="hdr-detail-day" class="day-pill num"></span>
+          <button type="button" class="btn-forfeit-mini" onclick="requestForfeitPlay()">포기</button>
+        </div>
+      </div>
+      <!-- 주식 플레이 화면에서만 표시되는 그 날 기준 코스피 헤더 바 -->
+      <div id="header-kospi-bar" class="header-kospi-bar num" style="display:none"></div>
+    </header>
+
+    <!-- ==================== MAIN APP BODY ==================== -->
+    <main class="app-main">
+      <!-- 시범 테스트용 바 (스크롤 시 자연스럽게 사라짐 · 정식 출시 때 이 블록만 삭제) -->
+      <div class="dev-test-bar" aria-label="시범 테스트 도구">
+        <span class="dev-test-label">시범 테스트</span>
+        <div class="dev-test-actions">
+          <button class="hdr-chip hdr-reset" onclick="resetAllTestData()" title="처음 접속 상태로 전체 초기화">처음부터 초기화</button>
+        </div>
+      </div>
+      <!-- 1. 메인화면 -->
+      <section id="screen-home" class="screen active">
+        <div class="hero-photo-banner">
+          <img id="hero-bg-img" class="hero-photo-bg" src="images/senior_62.jpg" alt="62세 시니어 투자 연습 모습" />
+          <div class="hero-photo-scrim">
+            <span class="hero-kicker hero-kicker-madang">편안한 주식 놀이터 · 주식마당</span>
+            <h1>실수해도 괜찮아요,<br/>연습용 돈으로 하니까요</h1>
+            <p>
+              내 돈 걱정 없이 실제 시장을 그대로 체험해 보세요.<br/>
+              5가지만 마쳐도 주식 화면이 한결 편안해집니다.
+            </p>
+            <button id="home-main-cta" class="btn btn-kakao-hero btn-kakao-hero-pulse btn-full" onclick="handleHomeStartClick()">
+              카카오톡으로 무료 시작하기
+            </button>
+            <div class="hero-stat-row num">
+              <div><strong>1,000만 원</strong><span>연습용 돈</span></div>
+              <div><strong>5가지</strong><span>쉬운 상황 연습</span></div>
+              <div><strong>0원</strong><span>실제 돈 지출</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 로그인 후 지금 추천 다음 단계 카드 -->
+        <div id="home-user-card" class="card home-sage-card" style="display:none">
+          <span class="eyebrow">지금 추천하는 다음 단계</span>
+          <h2 class="sec-title" id="home-user-greeting">김영수님, 반갑습니다</h2>
+          <p class="sec-sub" id="home-user-progress-text">배워보기 · 실전 · 심화학습을 편하게 이용해 보세요.</p>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button id="home-rec-btn" class="btn btn-sage" style="flex:1" onclick="handleHomeResumeClick()">바로 이어하기 →</button>
+            <button id="home-tut-sub-btn" class="btn btn-outline" onclick="openTutorialEntry(true)">사용법</button>
+          </div>
+        </div>
+
+        <!-- 로그인 전에도 '처음 사용법'을 먼저 해볼 수 있도록 -->
+        <div id="home-tut-promo-card" class="card home-sage-card">
+          <span class="eyebrow">처음이신가요? 처음 사용법</span>
+          <h2 class="sec-title" style="font-size:21px">주식 화면이 처음이라면<br/>처음 사용법부터 눌러보세요</h2>
+          <p class="sec-sub" style="margin-bottom:14px">
+            <strong>전체 종목·내 주식 보기</strong>부터 <strong>구매·판매 확인 창</strong>까지 천천히 익혀요. 해본 적이 있으면 건너뛰고 바로 시작할 수 있어요.
+          </p>
+          <button class="btn btn-sage btn-full" onclick="openTutorialEntry(true)">처음 사용법 시작하기 →</button>
+        </div>
+
+        <div class="card">
+          <span class="eyebrow warm">어떻게 진행되나요?</span>
+          <h2 class="sec-title">진짜 돈 0원,<br/>딱 3단계로 편하게 익혀요</h2>
+          <div class="promise-list">
+            <div class="promise-item">
+              <span class="promise-num">1</span>
+              <div>
+                <strong>처음 사용법</strong>
+                <span>처음이라면 구매·판매 기초를 천천히 익히고, 해본 적이 있으면 건너뛸 수 있어요.</span>
+              </div>
+            </div>
+            <div class="promise-item">
+              <span class="promise-num">2</span>
+              <div>
+                <strong>배워보기 (5가지 시장)</strong>
+                <span>실제 기업과 과거 날짜 그대로 안전하게 체험해 봐요.</span>
+              </div>
+            </div>
+            <div class="promise-item">
+              <span class="promise-num">3</span>
+              <div>
+                <strong>실전 + 습관 리포트</strong>
+                <span>블라인드 실전 후 내 투자 습관을 한눈에 정리해 드려요.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1-2. 첫 로그인 직후 전용 안심 안내 페이지 (사용법 볼까요? 네 / 건너뛰기) -->
+      <section id="screen-welcome-safe" class="screen">
+        <div class="card welcome-safe-card">
+          <span class="eyebrow warm">처음 오신 분을 위한 안심 안내</span>
+          <h2 class="sec-title" style="font-size:24px">버튼 잘못 눌러 돈 나갈까<br/>걱정되셨다면 안심하세요</h2>
+          <p class="sec-sub" style="margin-bottom:16px">
+            실제 계좌와 연결되지 않는 <strong>연습용 돈 1,000만 원</strong>으로 안전하게 연습해요.
+          </p>
+          <div class="promise-list" style="margin-bottom:20px">
+            <div class="promise-item">
+              <span class="promise-num">1</span>
+              <div>
+                <strong>처음 사용법</strong>
+                <span>처음이라면 구매·판매 기초를 천천히 익히고, 해본 적이 있으면 건너뛸 수 있어요.</span>
+              </div>
+            </div>
+            <div class="promise-item">
+              <span class="promise-num">2</span>
+              <div>
+                <strong>배워보기 (5가지 시장)</strong>
+                <span>실제 기업과 과거 날짜 그대로 안전하게 체험해 봐요.</span>
+              </div>
+            </div>
+            <div class="promise-item">
+              <span class="promise-num">3</span>
+              <div>
+                <strong>실전 + 습관 리포트</strong>
+                <span>블라인드 실전 후 내 투자 습관을 한눈에 정리해 드려요.</span>
+              </div>
+            </div>
+          </div>
+          <div id="welcome-exp-choice-main" class="exp-choice-box">
+            <div class="exp-choice-q">주식을 직접 사고팔아 보신 적이 있으신가요?</div>
+            <p class="exp-choice-sub">처음이시면 처음 사용법부터 안내해 드리고, 해보셨다면 바로 시작하실 수 있어요.</p>
+            <div class="exp-choice-btns">
+              <button type="button" class="exp-choice-card beginner" onclick="startTutorialFromWelcome()">
+                <span class="exp-choice-tag">완전 처음이에요</span>
+                <strong>처음 사용법부터 배워보기 →</strong>
+                <span>전체 종목·내 주식 보기, 수량 조절(+/−), 구매·판매 확인 창까지 천천히 익혀요</span>
+              </button>
+              <button type="button" class="exp-choice-card experienced" onclick="openExperiencedStartChoice()">
+                <span class="exp-choice-tag warm">해본 적 있어요</span>
+                <strong>사용법 건너뛰고 바로 시작 →</strong>
+                <span>사용법 없이 [배워보기(권장)] 또는 [실전] 중 원하시는 메뉴를 골라 바로 시작해요</span>
+              </button>
+            </div>
+          </div>
+          <div id="welcome-exp-dest-box" class="exp-choice-box" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+              <span class="exp-choice-tag warm">해본 적 있어요 · 바로 시작</span>
+              <button type="button" class="btn btn-soft btn-sm" style="min-height:34px;padding:4px 10px;font-size:13px" onclick="resetWelcomeChoiceView()">← 다시 고르기</button>
+            </div>
+            <div class="exp-choice-q">어디서부터 시작해 보실까요?</div>
+            <p class="exp-choice-sub">먼저 실제 기업·사건으로 연습하는 <strong>[배워보기]</strong>를 권장하지만, 원하시면 바로 <strong>[실전]</strong>에 도전하실 수도 있어요.</p>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button type="button" class="btn btn-full btn-stage1-cta" onclick="startFromExperiencedChoice('practice')">
+                [배워보기] 시작하기 (권장) →
+              </button>
+              <button type="button" class="btn btn-outline btn-full" onclick="startFromExperiencedChoice('real')">
+                [실전] 바로 도전하기 →
+              </button>
+            </div>
+            <p style="font-size:13px;color:var(--text-muted);text-align:center;margin-top:10px">
+              ※ 사용법은 언제든 맨 위 <strong>[사용법]</strong> 버튼에서 다시 보실 수 있어요.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 처음 사용법 화면 -->
+      <section id="screen-tutorial" class="screen">
+        <div id="tutorial-host"></div>
+      </section>
+
+      <!-- 2-2. 마이페이지 (글씨 크기 · 음성 켜기/끄기 · 로그아웃 · 회원 탈퇴) -->
+      <section id="screen-mypage" class="screen">
+        <div id="mypage-host"></div>
+      </section>
+
+      <!-- 4. 배워보기 목록 (5개 시나리오 · 각 15영업일 · 실제 기업명 표시, 상승/하락 시기만 종료 후 공개) -->
+      <section id="screen-practice" class="screen">
+        <div id="practice-tut-banner"></div>
+        <div class="card" style="padding:18px 20px">
+          <span class="eyebrow">배워보기 (5개 · 각 3주)</span>
+          <h2 class="sec-title">실제 기업과 날짜 그대로<br/>5가지 시장을 체험해 봐요</h2>
+          <p class="sec-sub">기업 이름과 시기는 모두 공개돼요. 주가가 오르는 유형인지 내리는 유형인지만 체험이 끝나고 알려드려요.</p>
+          <div style="font-size:13px;color:var(--text-muted);margin:8px 0 10px;line-height:1.45">※ 과거 실제 주가 기록을 활용한 교육용 연습이며, 특정 종목 추천·비방이 아닙니다.</div>
+        </div>
+        <div id="scenario-list-host" class="scenario-list"></div>
+      </section>
+
+      <!-- 5. 매매 플레이 화면 (배워보기 · 실전 공용) -->
+      <section id="screen-play" class="screen">
+        <div id="play-host"></div>
+      </section>
+
+      <!-- 6. 배워보기 종료 후 안내 화면 -->
+      <section id="screen-stage1-msg" class="screen">
+        <div id="stage1-msg-host"></div>
+      </section>
+
+      <!-- 7. 실전 설정 화면 -->
+      <section id="screen-real" class="screen">
+        <div id="real-host"></div>
+      </section>
+
+      <!-- 8. 실전 결과 리포트 및 기록 비교 화면 -->
+      <section id="screen-result" class="screen">
+        <div id="result-host"></div>
+      </section>
+
+      <!-- 9. 심화학습 화면 (깊이 배우기 · 첫 거래 준비) -->
+      <section id="screen-deep" class="screen">
+        <div id="deep-host"></div>
+      </section>
+    </main>
+
+    <!-- 프론트 맨 아래 고정 메뉴 (모바일 5탭 / PC 900px+ 왼쪽 접이식 사이드바) -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="주 메뉴">
+      <div class="sidebar-nav-head">
+        <span>메뉴</span>
+      </div>
+      <button class="nav-tab active" id="nav-home" onclick="goNav('home')">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>홈</span>
+      </button>
+      <button class="nav-tab" id="nav-practice" onclick="goNav('practice')">
+        <span class="nav-ico-row">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <svg id="nav-practice-lock" class="lock-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <span>배워보기</span>
+      </button>
+      <button class="nav-tab" id="nav-real" onclick="goNav('real')">
+        <span class="nav-ico-row">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          <svg id="nav-real-lock" class="lock-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <span>실전</span>
+      </button>
+      <button class="nav-tab" id="nav-result" onclick="goNav('result')">
+        <span class="nav-ico-row">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <svg id="nav-result-lock" class="lock-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <span>결과</span>
+      </button>
+      <button class="nav-tab" id="nav-deep" onclick="goNav('deep')">
+        <span class="nav-ico-row">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <svg id="nav-deep-lock" class="lock-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <span>심화학습</span>
+      </button>
+    </nav>
+
+    <!-- 종목 상세 화면 하단 고정 [판매하기 / 구매하기] 바 -->
+    <div id="detail-trade-bar" class="detail-trade-bar" style="display:none"></div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- 카카오톡 단일 간편 로그인 모달 -->
+  <div id="modal-login" class="modal-backdrop">
+    <div class="modal-box">
+      <span class="eyebrow">간편 시작</span>
+      <h3>카카오톡으로 편하게 시작해요</h3>
+      <p id="login-modal-sub" class="login-sub">
+        아이디·비밀번호 없이 연습 기록이 자동 저장돼요.
+      </p>
+      <button class="btn-kakao" onclick="socialLogin('kakao')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#191919"><path d="M12 3C6.48 3 2 6.48 2 10.77c0 2.77 1.84 5.2 4.6 6.57-.15.56-.97 3.59-1.01 3.84 0 0-.02.17.09.24.11.07.24.02.24.02.32-.04 3.74-2.45 4.33-2.87.57.08 1.15.13 1.75.13 5.52 0 10-3.48 10-7.77S17.52 3 12 3z"/></svg>
+        카카오톡으로 시작하기
+      </button>
+      <p class="login-safe-note">
+        ✓ 실제 은행·증권 계좌와 연결되지 않아요.
+      </p>
+      <div style="margin-top:16px;text-align:right">
+        <button class="btn btn-soft btn-sm" onclick="closeModal('modal-login')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 도움말 (어르신 실전 자주 묻는 질문 + 누르면 바로 해결 이동) -->
+  <div id="modal-help" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span class="eyebrow" style="margin:0">도움말 · 자주 묻는 질문</span>
+        <button class="btn btn-soft btn-sm" onclick="closeModal('modal-help');stopTTS()">닫기</button>
+      </div>
+      <h3>궁금한 질문을 눌러 바로 해결하세요</h3>
+      <p class="sec-sub" style="font-size:14.5px;margin-bottom:12px">
+        질문을 누르면 쉬운 답변과 <strong>바로 이동 버튼</strong>이 열립니다. (어려운 주식 단어는 화면 속 단어 옆 <strong>[?]</strong>를 눌러주세요.)
+      </p>
+      <div id="help-faq-list"></div>
+      <div style="margin-top:16px">
+        <button class="btn btn-sage btn-full" onclick="closeModal('modal-help');stopTTS()">확인했어요</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 용어 자세한 설명 팝업 (도움말 [자세히] & 메인 화면 [?] 클릭 시 공용으로 열림) -->
+  <div id="modal-term-detail" class="modal-backdrop" style="z-index:260">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span class="eyebrow" style="margin:0">쉬운 용어 자세한 설명</span>
+        <button class="btn btn-soft btn-sm" onclick="closeModal('modal-term-detail');stopTTS()">닫기</button>
+      </div>
+      <div id="term-detail-body"></div>
+      <div style="margin-top:16px">
+        <button class="btn btn-sage btn-full" onclick="closeModal('modal-term-detail');stopTTS()">이해했어요</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 실전 회차 비교 팝업 -->
+  <div id="modal-compare" class="modal-backdrop" style="z-index:230">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span class="eyebrow warm" style="margin:0">실전 회차 비교</span>
+        <button class="btn btn-soft btn-sm" onclick="closeModal('modal-compare')">닫기</button>
+      </div>
+      <div id="compare-modal-body"></div>
+      <div style="margin-top:16px">
+        <button class="btn btn-sage btn-full" onclick="closeModal('modal-compare')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 회원가입 직후 음성 안내 자동/수동 선택 팝업 (어르신 눈높이) -->
+  <div id="modal-voice-choice" class="modal-backdrop" style="z-index:255">
+    <div class="modal-box">
+      <span class="eyebrow">음성 안내 설정</span>
+      <h3 style="margin-bottom:8px">화면 안내를 소리로<br/>자동으로 들려드릴까요?</h3>
+      <p class="sec-sub" style="font-size:15.5px;margin-bottom:16px">
+        <strong>자동으로 켜두면</strong> 오늘의 경제 소식과 안내를 아나운서 목소리가 알아서 읽어드려요.<br/>
+        <strong>직접 눌러서 듣기</strong>를 고르셔도, 원할 때 <strong>[음성 듣기]</strong> 버튼을 누르면 언제든 들을 수 있어요.
+      </p>
+      <div class="voice-choice-list">
+        <button type="button" class="voice-choice-btn primary" onclick="chooseInitialVoiceMode(true)">
+          <span class="voice-choice-ico" aria-hidden="true">🔊</span>
+          <div class="voice-choice-txt">
+            <strong>네, 자동으로 소리가 나오게 할게요</strong>
+            <span>화면이 바뀔 때마다 편하게 목소리로 안내해 드려요</span>
+          </div>
+        </button>
+        <button type="button" class="voice-choice-btn" onclick="chooseInitialVoiceMode(false)">
+          <span class="voice-choice-ico" aria-hidden="true">🔇</span>
+          <div class="voice-choice-txt">
+            <strong>아니요, 필요할 때만 직접 눌러서 들을게요</strong>
+            <span>조용히 글로 보다가 원할 때만 [음성 듣기]를 눌러요</span>
+          </div>
+        </button>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);text-align:center;margin-top:12px">
+        ※ 오른쪽 위 <strong>[내 설정]</strong>에서 언제든 다시 바꿀 수 있어요.
+      </p>
+    </div>
+  </div>
+
+  <!-- 슬라이드업 주문 시트 -->
+  <div id="modal-order-sheet" class="modal-backdrop order-sheet-backdrop" onclick="if(event.target===this)closeModal('modal-order-sheet')">
+    <div class="modal-box order-sheet-box">
+      <div id="order-sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- 주문 한 번 더 확인 창 -->
+  <div id="modal-confirm-order" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="confirm-title">삼성전자 10주를 매수(구매)할까요?</h3>
+      <div id="confirm-warn-box" class="safe-confirm-box">연습용 돈으로 연습하는 중이니 안심하고 확인해 주세요.</div>
+      <div id="confirm-summary" class="card num" style="padding:14px;margin-bottom:14px;background:var(--surface-soft)"></div>
+      <button class="cost-link" onclick="showCosts()">수수료와 세금 알아보기</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-soft" style="flex:1" onclick="closeModal('modal-confirm-order')">취소</button>
+        <button id="btn-confirm-go" class="btn btn-up" style="flex:1.4" onclick="executeOrder()">매수 확정</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공용 확인 창 (포기 / 새로 시작 / 탈퇴 등) -->
+  <div id="modal-action-confirm" class="modal-backdrop">
+    <div class="modal-box">
+      <span id="ac-eyebrow" class="eyebrow warm">한 번 더 확인해 주세요</span>
+      <h3 id="ac-title" style="margin-bottom:8px">정말 진행하시겠어요?</h3>
+      <p id="ac-desc" class="sec-sub" style="margin-bottom:18px"></p>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-soft" style="flex:1" onclick="closeModal('modal-action-confirm')">취소</button>
+        <button id="ac-ok-btn" class="btn btn-up" style="flex:1.3" onclick="runActionConfirm()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 펼쳐지는 호외 신문 모달 (주식마당 경제신문 — 큰 사건 발생 시 자동 펼침 + 신문함 재열람) -->
+  <div id="modal-newspaper" class="modal-backdrop">
+    <div class="modal-box paper-modal">
+      <div class="paper-top-bar">
+        <div id="paper-archive-tabs" class="paper-tabs"></div>
+        <button class="btn btn-soft btn-sm" onclick="closeModal('modal-newspaper');stopTTS()">닫기</button>
+      </div>
+      <div id="paper-sheet-body" class="paper-sheet"></div>
+    </div>
+  </div>
+
+  <!-- 며칠 건너뛰기 팝업 -->
+  <div id="modal-skip-days" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span class="eyebrow" style="margin:0">며칠 건너뛰기</span>
+        <button class="btn btn-soft btn-sm" onclick="closeModal('modal-skip-days')">닫기</button>
+      </div>
+      <h3 style="margin-bottom:6px">며칠을 한꺼번에 넘길까요?</h3>
+      <p id="skip-days-remain-txt" class="sec-sub num" style="font-size:14.5px;margin-bottom:14px"></p>
+      <div id="skip-quick-row" class="pct-row" style="margin-bottom:12px"></div>
+      <div class="row-kv" style="margin-bottom:10px">
+        <span>직접 입력 (거래일)</span>
+        <div class="qty-stepper">
+          <button type="button" class="step-btn" aria-label="1일 줄이기" onclick="stepSkipDays(-1)">−</button>
+          <input id="skip-days-input" class="qty-input" type="number" inputmode="numeric" min="1" value="5" oninput="syncSkipDaysCTA()" />
+          <button type="button" class="step-btn" aria-label="1일 늘리기" onclick="stepSkipDays(1)">+</button>
+        </div>
+      </div>
+      <div class="safe-confirm-box" style="margin-bottom:14px;font-size:14px">
+        중간에 <strong>호외 신문(큰 사건)</strong>이 나오면 그날 자동으로 멈춰서 알려드려요.
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-soft" style="flex:1" onclick="closeModal('modal-skip-days')">취소</button>
+        <button id="btn-skip-days-go" class="btn btn-sage" style="flex:1.6" onclick="confirmSkipPlayDays()">5일 건너뛰기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 다음 날로 넘어가기 실수 방지 확인 팝업 -->
+  <div id="modal-next-day-confirm" class="modal-backdrop">
+    <div class="modal-box">
+      <span id="ndc-eyebrow" class="eyebrow">다음 날로 넘어가기</span>
+      <h3 id="ndc-title" style="margin-bottom:8px">다음 날로 넘어갈까요?</h3>
+      <p id="ndc-desc" class="sec-sub" style="margin-bottom:14px"></p>
+      <label id="ndc-skip-wrap" class="next-day-check-row">
+        <input type="checkbox" id="ndc-skip-chk" />
+        <span>이번 판 동안은 묻지 않고 바로 넘어가기</span>
+      </label>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button type="button" class="btn btn-soft" style="flex:1" onclick="closeModal('modal-next-day-confirm')">아니오, 더 볼게요</button>
+        <button type="button" id="ndc-ok-btn" class="btn btn-sage" style="flex:1.4" onclick="confirmAdvancePlayDay()">네, 넘어갈게요 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 날짜 전환 달력 오버레이 (4일차 → 5일차 + 전일 대비 & 총 누적 수익) -->
+  <div id="day-flip-overlay" class="day-flip-overlay" role="dialog" aria-modal="true" aria-labelledby="day-flip-new">
+    <div class="day-flip-card num">
+      <div class="day-flip-stage">
+        <span id="day-flip-old" class="day-flip-num old">4일차</span>
+        <span id="day-flip-new" class="day-flip-num cur">5일차</span>
+      </div>
+      <div id="day-flip-delta" class="day-flip-delta"></div>
+      <div id="day-flip-total" class="day-flip-total"></div>
+      <button type="button" class="btn btn-sage btn-full" style="margin-top:16px" onclick="dismissDayFlipNow()">확인</button>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <dialog id="info-sheet" aria-labelledby="sheet-title"><h2 id="sheet-title"></h2><div id="sheet-body"></div>
+    <button class="btn btn-sage btn-full" onclick="this.closest('dialog').close()">닫기</button>
+  </dialog>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="deep_course_data.js"></script>
+  <script src="deep_course.js"></script>
+</body>
+</html>
